@@ -4,14 +4,11 @@ from datetime import datetime
 from desktop.tools.app_control import (
     abrir_aplicacion,
     listar_ventanas,
-    escribir_texto
-)
-from desktop.tools.app_control import (
-    abrir_aplicacion,
-    listar_ventanas,
     escribir_texto,
-    inspeccionar_ventana
+    inspeccionar_ventana,
+    buscar_boton
 )
+
 
 # ==========================================
 # FECHA Y HORA
@@ -40,9 +37,12 @@ HERRAMIENTAS = {
 
     "escribir_texto": escribir_texto,
 
-    "inspeccionar_ventana": inspeccionar_ventana
+    "inspeccionar_ventana": inspeccionar_ventana,
+
+    "buscar_boton": buscar_boton
 
 }
+
 
 # ==========================================
 # EJECUTOR DE HERRAMIENTAS

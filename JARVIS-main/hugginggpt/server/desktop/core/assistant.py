@@ -235,25 +235,42 @@ class JarvisAssistant(QThread):
 
             return respuesta
 
-        # Inspeccionar una ventana
-        prefijo_inspeccion = "inspecciona "
 
-        if texto_limpio.startswith(prefijo_inspeccion):
+        # Buscar un botón en una ventana
+        prefijo_buscar = "busca el boton "
 
-            titulo = texto[len(prefijo_inspeccion):].strip()
+        if texto_limpio.startswith(prefijo_buscar):
 
-            if titulo:
-                respuesta = ejecutar_herramienta(
-                    "inspeccionar_ventana",
-                    titulo
-                )
+            instruccion = texto[len(prefijo_buscar):].strip()
+
+            separador = " en "
+
+            if separador in instruccion.lower():
+
+                partes = instruccion.lower().split(separador, 1)
+
+                nombre_boton = partes[0].strip()
+                titulo_ventana = instruccion[len(partes[0]) + len(separador):].strip()
+
+                if nombre_boton and titulo_ventana:
+
+                    respuesta = ejecutar_herramienta(
+                        "buscar_boton",
+                        titulo_ventana,
+                        nombre_boton
+                    )
+
+                else:
+                    respuesta = "Dime el nombre del botón y la ventana."
+
             else:
-                respuesta = "Dime qué ventana quieres inspeccionar."
+                respuesta = "Indica el botón y la ventana donde debo buscarlo."
 
             guardar_mensaje("user", texto)
             guardar_mensaje("assistant", respuesta)
 
             return respuesta
+
 
         guardar_mensaje("user", texto)
 
@@ -391,14 +408,18 @@ class JarvisAssistant(QThread):
                     if not texto:
                         continue
 
+
                     # Activación por voz
-                    if "hola jarvis" in texto:
+                    if "hola jarvis" in texto or texto == "jarvis":
 
                         self.esperando_comando = True
 
                         texto = texto.replace(
                             "hola jarvis", ""
                         ).strip()
+
+                        if texto == "jarvis":
+                            texto = ""
 
                         self.status_changed.emit(
                             "JARVIS activado. Te escucho..."
@@ -409,6 +430,7 @@ class JarvisAssistant(QThread):
 
                     elif not self.esperando_comando:
                         continue
+
 
                     self.text_recognized.emit(texto)
 

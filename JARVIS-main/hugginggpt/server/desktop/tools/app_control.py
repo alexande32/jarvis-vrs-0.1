@@ -158,3 +158,61 @@ def inspeccionar_ventana(titulo):
 
         if com_inicializado:
             pythoncom.CoUninitialize()
+
+# ==========================================
+# BUSCAR UN BOTÓN EN UNA VENTANA
+# ==========================================
+
+def buscar_boton(titulo_ventana, nombre_boton):
+
+    com_inicializado = False
+
+    try:
+        pythoncom.CoInitialize()
+        com_inicializado = True
+
+        ventanas = Desktop(backend="uia").windows()
+
+        ventana_objetivo = None
+
+        for ventana in ventanas:
+
+            titulo = ventana.window_text().strip()
+
+            if titulo_ventana.lower() in titulo.lower():
+                ventana_objetivo = ventana
+                break
+
+        if ventana_objetivo is None:
+            return f"No encontré la ventana: {titulo_ventana}"
+
+        botones = ventana_objetivo.descendants(
+            control_type="Button"
+        )
+
+        encontrados = []
+
+        for boton in botones:
+
+            nombre = boton.window_text().strip()
+
+            if nombre_boton.lower() in nombre.lower():
+
+                encontrados.append(nombre)
+
+        if not encontrados:
+            return f"No encontré el botón: {nombre_boton}"
+
+        return (
+            f"Encontré {len(encontrados)} coincidencia(s): "
+            + ", ".join(encontrados[:10])
+        )
+
+    except Exception as error:
+
+        return f"Error al buscar el botón: {repr(error)}"
+
+    finally:
+
+        if com_inicializado:
+            pythoncom.CoUninitialize()
